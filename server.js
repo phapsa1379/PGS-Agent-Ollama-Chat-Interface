@@ -70,6 +70,43 @@ function parseDdgResults(html) {
   return results;
 }
 
+function searchDdgImages(query) {
+  return new Promise(async (resolve, reject) => {
+    try {
+      const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+
+      const vqdRes = await fetchUrl(
+        `https://duckduckgo.com/?q=${encodeURIComponent(query)}&t=h_&iax=images&ia=images`,
+        "GET",
+        { "User-Agent": ua },
+      );
+
+      if (vqdRes.status !== 200) { resolve([]); return; }
+
+      const vqdMatch = vqdRes.data.match(/["']?vqd["']?\s*[=:]\s*["']([\d-]+)["']/);
+      const vqd = vqdMatch ? vqdMatch[1] : null;
+      if (!vqd) { resolve([]); return; }
+
+      const imgRes = await fetchUrl(
+        `https://duckduckgo.com/i.js?q=${encodeURIComponent(query)}&vqd=${vqd}&o=json&p=1&f=,,,`,
+        "GET",
+        {
+          "User-Agent": ua,
+          Accept: "application/json",
+          Referer: `https://duckduckgo.com/?q=${encodeURIComponent(query)}&t=h_&iax=images&ia=images`,
+        },
+      );
+
+      if (imgRes.status !== 200) { resolve([]); return; }
+
+      const data = JSON.parse(imgRes.data);
+      resolve(data.results || []);
+    } catch (e) {
+      resolve([]);
+    }
+  });
+}
+
 const server = http.createServer(async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
@@ -127,6 +164,32 @@ const server = http.createServer(async (req, res) => {
     } catch (e) {
       res.writeHead(502, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ error: "Search upstream failed", detail: e.message }));
+    }
+    return;
+  }
+
+  // Image search via DuckDuckGo
+  if (pathname === "/api/images") {
+    const query = url.searchParams.get("q");
+    if (!query) {
+      res.writeHead(400, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: "Missing query parameter 'q'" }));
+      return;
+    }
+
+    try {
+      const results = await searchDdgImages(query);
+      const images = results.map((r) => ({
+        title: r.title || "",
+        image: r.image || "",
+        thumbnail: r.thumbnail || "",
+        url: r.url || "",
+      }));
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ images }));
+    } catch (e) {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ images: [] }));
     }
     return;
   }

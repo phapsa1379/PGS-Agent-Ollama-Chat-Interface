@@ -51,6 +51,40 @@ def search_duckduckgo(query):
     return results
 
 
+def search_duckduckgo_images(query):
+    try:
+        ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+
+        # Step 1: Get VQD token
+        vqd_req = urllib.request.Request(
+            f"https://duckduckgo.com/?q={urllib.parse.quote(query)}&t=h_&iax=images&ia=images",
+            headers={"User-Agent": ua},
+        )
+        with urllib.request.urlopen(vqd_req, timeout=10) as resp:
+            vqd_html = resp.read().decode("utf-8", errors="replace")
+
+        vqd_match = re.search(r"""["']?vqd["']?\s*[=:]\s*["']([\d-]+)["']""", vqd_html)
+        if not vqd_match:
+            return []
+        vqd = vqd_match.group(1)
+
+        # Step 2: Fetch images
+        img_req = urllib.request.Request(
+            f"https://duckduckgo.com/i.js?q={urllib.parse.quote(query)}&vqd={vqd}&o=json&p=1&f=,,,",
+            headers={
+                "User-Agent": ua,
+                "Accept": "application/json",
+                "Referer": f"https://duckduckgo.com/?q={urllib.parse.quote(query)}&t=h_&iax=images&ia=images",
+            },
+        )
+        with urllib.request.urlopen(img_req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="replace"))
+
+        return data.get("results", [])
+    except Exception:
+        return []
+
+
 def proxy_ollama(path, method, body=None):
     target = f"{OLLAMA_HOST}{path}"
     headers = {"Content-Type": "application/json"}
@@ -74,6 +108,9 @@ class ProxyHandler(http.server.SimpleHTTPRequestHandler):
         parsed_path = urllib.parse.urlparse(self.path).path
         if parsed_path == "/api/search":
             self.handle_search()
+            return
+        if parsed_path == "/api/images":
+            self.handle_images()
             return
         if parsed_path.startswith("/api/ollama/"):
             self.handle_ollama()
@@ -99,6 +136,28 @@ class ProxyHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json(200, {"results": results})
         except Exception as e:
             self.send_json(502, {"error": "Search upstream failed", "detail": str(e)})
+
+    def handle_images(self):
+        parsed = urllib.parse.urlparse(self.path)
+        qs = urllib.parse.parse_qs(parsed.query)
+        query = qs.get("q", [None])[0]
+        if not query:
+            self.send_json(400, {"error": "Missing query parameter 'q'"})
+            return
+        try:
+            results = search_duckduckgo_images(query)
+            images = [
+                {
+                    "title": r.get("title", ""),
+                    "image": r.get("image", ""),
+                    "thumbnail": r.get("thumbnail", ""),
+                    "url": r.get("url", ""),
+                }
+                for r in results
+            ]
+            self.send_json(200, {"images": images})
+        except Exception as e:
+            self.send_json(200, {"images": []})
 
     def handle_ollama(self):
         path = urllib.parse.urlparse(self.path).path.replace("/api/ollama", "")

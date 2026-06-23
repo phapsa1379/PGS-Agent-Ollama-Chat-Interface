@@ -213,6 +213,45 @@
         background: #ef4444;
         box-shadow: 0 0 6px rgba(239, 68, 68, 0.6);
       }
+
+      .image-gallery {
+        max-width: 100%;
+      }
+      .image-gallery a {
+        display: block;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        border: 1px solid #272a3d;
+        transition: all 0.2s ease;
+        background: #0a0a0f;
+        aspect-ratio: 16 / 10;
+      }
+      .image-gallery a:hover {
+        border-color: rgba(59, 130, 246, 0.5);
+        box-shadow: 0 0 12px rgba(59, 130, 246, 0.2);
+      }
+      .image-gallery img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+      }
+      .image-gallery a:hover img {
+        transform: scale(1.05);
+      }
+      .image-gallery .gallery-header {
+        font-size: 0.7rem;
+        color: #64748b;
+        font-weight: 500;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .image-gallery .gallery-header svg {
+        width: 1rem;
+        height: 1rem;
+      }
     </style>
   </head>
   <body class="h-screen flex overflow-hidden selection:bg-blue-500/30">
@@ -593,6 +632,62 @@
         }
       }
 
+      async function fetchWebImages(query) {
+        try {
+          const url = `/api/images?q=${encodeURIComponent(query)}`;
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 8000);
+          const res = await fetch(url, { signal: controller.signal });
+          clearTimeout(timeoutId);
+          if (!res.ok) return null;
+          const data = await res.json();
+          return data.images || null;
+        } catch (e) {
+          console.error("Image Search Failed:", e);
+          return null;
+        }
+      }
+
+      function renderImageGallery(images, container) {
+        if (!images || images.length === 0) return;
+        const validImages = images.filter((img) => img.image);
+        if (validImages.length === 0) return;
+
+        const gallery = document.createElement("div");
+        gallery.className = "image-gallery mt-4 pt-3 border-t border-[#272a3d]";
+
+        const header = document.createElement("div");
+        header.className = "gallery-header";
+        header.innerHTML =
+          '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>Related Images';
+        gallery.appendChild(header);
+
+        const grid = document.createElement("div");
+        grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0.5rem";
+
+        validImages.slice(0, 6).forEach((img) => {
+          const link = document.createElement("a");
+          link.href = img.image;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.title = img.title || "";
+
+          const imgEl = document.createElement("img");
+          imgEl.src = img.image;
+          imgEl.alt = img.title || "Related image";
+          imgEl.loading = "lazy";
+          imgEl.onerror = function () {
+            this.parentElement.style.display = "none";
+          };
+
+          link.appendChild(imgEl);
+          grid.appendChild(link);
+        });
+
+        gallery.appendChild(grid);
+        container.appendChild(gallery);
+      }
+
       function formatTime() {
         const d = new Date();
         return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -763,6 +858,11 @@
           searchStatus = webContext ? "success" : "failed";
         }
 
+        let imagesPromise = null;
+        if (searchStatus === "success") {
+          imagesPromise = fetchWebImages(rawPrompt);
+        }
+
         if (fileContextUsed || searchStatus === "success") {
           let contextBlocks = [];
           if (fileContextUsed) contextBlocks.push(`[UPLOADED FILES]:\n${getFileContext()}`);
@@ -860,6 +960,14 @@ ${rawPrompt}`;
           }
 
           memVault.push({ role: "assistant", content: buffer });
+
+          if (imagesPromise) {
+            const images = await imagesPromise;
+            if (images && images.length > 0 && aiUI?.bubble) {
+              renderImageGallery(images, aiUI.bubble.parentElement);
+              scrollToBottom();
+            }
+          }
         } catch (err) {
           if (err.name === "AbortError") {
             aiUI.bubble.dataset.content = buffer;
