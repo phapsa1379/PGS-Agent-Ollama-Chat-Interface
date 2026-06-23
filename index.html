@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PGS Agent</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tokyo-night-dark.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked-katex-extension@5.0.0/lib/index.umd.js"></script>
+
+    <style>
+      @import url("https://v1.fontapi.ir/css/Vazir");
+
+      :root {
+        --bg-master: #0a0a0f;
+        --bg-surface: #14151f;
+        --bg-input: #1a1b26;
+        --border-dim: #272a3d;
+        --accent-glow: rgba(59, 130, 246, 0.5);
+      }
+
+      body {
+        font-family: "Vazir", system-ui, sans-serif;
+        background-color: var(--bg-master);
+        color: #cbd5e1;
+        scroll-behavior: smooth;
+      }
+
+      ::-webkit-scrollbar {
+        width: 5px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #334155;
+        border-radius: 10px;
+      }
+
+      .prose {
+        max-width: 100%;
+        line-height: 1.8;
+        font-size: 0.95rem;
+      }
+      .prose p {
+        margin-bottom: 1.2rem;
+      }
+      .prose h1,
+      .prose h2,
+      .prose h3 {
+        margin: 1.5rem 0 1rem;
+        color: #f8fafc;
+        font-weight: 800;
+      }
+      .prose ul {
+        list-style-type: disc;
+        padding-inline-start: 1.5rem;
+        margin-bottom: 1rem;
+      }
+      .prose ol {
+        list-style-type: decimal;
+        padding-inline-start: 1.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .prose pre {
+        background: #0f111a !important;
+        border: 1px solid var(--border-dim);
+        border-radius: 0.5rem;
+        margin: 1.5rem 0;
+        position: relative;
+        direction: ltr;
+      }
+      .prose code {
+        font-family: "Fira Code", Consolas, monospace;
+        direction: ltr;
+      }
+      .prose :not(pre) > code {
+        background: #1e293b;
+        color: #7dd3fc;
+        padding: 0.2rem 0.4rem;
+        border-radius: 0.25rem;
+        font-size: 0.85em;
+      }
+
+      .copy-code-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #334155;
+        color: #e2e8f0;
+        border: none;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        cursor: pointer;
+        opacity: 0;
+        transition: all 0.2s ease;
+        z-index: 10;
+      }
+      .prose pre:hover .copy-code-btn {
+        opacity: 1;
+      }
+      .copy-code-btn:hover {
+        background: #3b82f6;
+        box-shadow: 0 0 10px var(--accent-glow);
+      }
+
+      .katex-display {
+        margin: 1.5rem 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 1rem 0;
+        text-align: center;
+      }
+
+      .dir-rtl {
+        direction: rtl;
+        text-align: right;
+      }
+      .dir-ltr {
+        direction: ltr;
+        text-align: left;
+      }
+
+      .web-active {
+        color: #10b981 !important;
+        border-color: #10b981 !important;
+        background: rgba(16, 185, 129, 0.1);
+      }
+
+      @keyframes gradientShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+      .animate-gradient {
+        background-size: 200% 200%;
+        animation: gradientShift 4s ease infinite;
+      }
+
+      @keyframes messageSlideIn {
+        from { opacity: 0; transform: translateY(16px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .msg-enter {
+        animation: messageSlideIn 0.35s ease-out forwards;
+      }
+
+      @keyframes pulseGlow {
+        0%, 100% { box-shadow: 0 0 15px rgba(59,130,246,0.3); }
+        50% { box-shadow: 0 0 30px rgba(59,130,246,0.6); }
+      }
+      #send-btn:not(:disabled) {
+        animation: pulseGlow 2s ease-in-out infinite;
+      }
+
+      .copy-msg-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: #1e293b;
+        color: #94a3b8;
+        border: 1px solid #334155;
+        padding: 5px;
+        border-radius: 6px;
+        cursor: pointer;
+        opacity: 0;
+        transition: all 0.2s ease;
+        z-index: 10;
+        line-height: 0;
+      }
+      .group:hover .copy-msg-btn {
+        opacity: 1;
+      }
+      .copy-msg-btn:hover {
+        background: #334155;
+        color: #e2e8f0;
+        border-color: #3b82f6;
+        box-shadow: 0 0 8px rgba(59, 130, 246, 0.3);
+      }
+
+      .msg-time {
+        font-size: 0.6rem;
+        color: #475569;
+        margin-top: 2px;
+      }
+
+      .status-dot {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        margin-right: 4px;
+      }
+      .status-dot.online {
+        background: #10b981;
+        box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+      }
+      .status-dot.offline {
+        background: #ef4444;
+        box-shadow: 0 0 6px rgba(239, 68, 68, 0.6);
+      }
+    </style>
+  </head>
+  <body class="h-screen flex overflow-hidden selection:bg-blue-500/30">
+    <aside
+      class="w-72 bg-[#14151f] border-r border-[#272a3d] flex flex-col z-20"
+    >
+      <div class="p-6 border-b border-[#272a3d]">
+        <h1
+          class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-300 flex items-center gap-2 animate-gradient"
+        >
+          <svg class="w-6 h-6 text-purple-400" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2L2 7v10l10 5 10-5V7l-10-5zM4 9l8 4 8-4-8-4-8 4zm0 6v-2l8 4 8-4v2l-8 4-8-4z"/>
+          </svg>
+          PGS Agent
+        </h1>
+      </div>
+
+      <div class="p-5 flex-1 flex flex-col gap-6">
+        <div>
+            <label
+            class="block text-xs font-bold text-slate-500 mb-2 uppercase tracking-widest flex items-center gap-2"
+            >Model <span id="status-dot" class="status-dot offline"></span></label
+            >
+          <div class="relative">
+            <select
+              id="model-select"
+              class="w-full bg-[#0a0a0f] border border-[#272a3d] text-slate-200 rounded-lg px-4 py-3 appearance-none focus:outline-none focus:border-blue-500 transition-colors cursor-pointer font-mono text-sm"
+            >
+              <option value="">Polling daemon...</option>
+            </select>
+          </div>
+        </div>
+
+        <button
+          onclick="clearContext()"
+          class="w-full flex items-center justify-center gap-2 hover:bg-[#272a3d] text-slate-400 border border-[#272a3d] rounded-lg py-3 transition-all duration-200 text-sm font-bold"
+        >
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+            ></path>
+          </svg>
+          Wipe Memory
+        </button>
+
+        <button
+          onclick="copyAllChat()"
+          class="w-full flex items-center justify-center gap-2 hover:bg-[#272a3d] text-slate-400 border border-[#272a3d] rounded-lg py-3 transition-all duration-200 text-sm font-bold"
+          title="Copy entire conversation"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+          </svg>
+          Copy All
+        </button>
+
+        <div class="mt-auto text-xs text-slate-500 font-mono text-center border-t border-[#272a3d] pt-4">
+          Created by PGS 771
+        </div>
+      </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col relative min-w-0 bg-[#0a0a0f]">
+      <div
+        id="chat-container"
+        class="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col gap-8 w-full max-w-5xl mx-auto"
+        style="padding-bottom: 200px"
+      >
+        <div
+          class="flex justify-center items-center h-full text-slate-500"
+          id="intro-msg"
+        >
+          <div class="text-center">
+            <svg
+              class="w-12 h-12 text-slate-700 mx-auto mb-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+              ></path>
+            </svg>
+            <h2 class="text-xl font-bold text-slate-400">Context is Empty</h2>
+            <p class="text-sm mt-2">
+              Activate Web Search or directly query the model.
+            </p>
+          </div>
+        </div>
+        <div id="scroll-anchor" class="h-1"></div>
+      </div>
+
+      <div
+        class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f] to-transparent pointer-events-none"
+      >
+        <div
+          class="max-w-4xl mx-auto bg-[#14151f] border border-[#272a3d] rounded-2xl p-3 flex flex-col shadow-[0_-10px_40px_rgba(0,0,0,0.5)] pointer-events-auto transition-all duration-300"
+          id="input-wrapper"
+        >
+          <div
+            id="system-status"
+            class="hidden text-xs text-blue-400 px-2 pb-2 font-mono flex items-center gap-2"
+          >
+            <span class="relative flex h-2 w-2">
+              <span
+                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"
+              ></span>
+              <span
+                class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"
+              ></span>
+            </span>
+            <span id="status-text">Processing task...</span>
+          </div>
+
+          <div
+            id="web-indicator"
+            class="hidden text-[0.65rem] text-emerald-400 font-medium px-2 pb-1 flex items-center gap-1.5"
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+            Web Search Active
+          </div>
+
+          <div class="flex items-end gap-3">
+            <textarea
+              id="prompt-input"
+              rows="1"
+              class="w-full bg-transparent text-slate-200 px-3 py-2 placeholder-slate-600 resize-none focus:outline-none max-h-52 font-medium"
+              placeholder="Enter command... (Shift+Enter to break line)"
+              oninput="autoResize(this)"
+              onkeydown="handleKey(event)"
+            ></textarea>
+
+            <div class="flex items-center gap-2 flex-shrink-0 mb-1">
+              <button
+                id="web-toggle"
+                onclick="toggleWebSearch()"
+                class="text-slate-400 border border-[#272a3d] p-3 rounded-xl transition-all duration-200 hover:bg-[#272a3d]"
+                title="Toggle Web Retrieval"
+              >
+                <svg
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
+                  ></path>
+                </svg>
+              </button>
+
+              <button
+                id="stop-btn"
+                onclick="abortInference()"
+                class="hidden bg-red-500/10 text-red-500 border border-red-500/30 p-3 rounded-xl hover:bg-red-500/20 transition-all"
+              >
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M6 6h12v12H6z"></path>
+                </svg>
+              </button>
+
+              <button
+                id="send-btn"
+                onclick="executePipeline()"
+                class="bg-blue-600 text-white p-3 rounded-xl hover:bg-blue-500 transition-all disabled:opacity-50 shadow-[0_0_15px_rgba(59,130,246,0.3)]"
+              >
+                <svg
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+                  ></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const DOM = {
+        chat: document.getElementById("chat-container"),
+        input: document.getElementById("prompt-input"),
+        model: document.getElementById("model-select"),
+        send: document.getElementById("send-btn"),
+        stop: document.getElementById("stop-btn"),
+        web: document.getElementById("web-toggle"),
+        status: document.getElementById("system-status"),
+        statusTxt: document.getElementById("status-text"),
+        webIndicator: document.getElementById("web-indicator"),
+        anchor: document.getElementById("scroll-anchor"),
+        wrapper: document.getElementById("input-wrapper"),
+      };
+
+      let memVault = [];
+      let rpcController = null;
+      let useWeb = false;
+
+      DOM.chat.addEventListener("click", (e) => {
+        if (e.target && e.target.classList.contains("copy-code-btn")) {
+          const rawCode = decodeURIComponent(e.target.getAttribute("data-raw"));
+          navigator.clipboard.writeText(rawCode).then(() => {
+            const btn = e.target;
+            const initHTML = btn.innerHTML;
+            btn.innerHTML = "Copied!";
+            btn.style.color = "#10b981";
+            setTimeout(() => {
+              btn.innerHTML = initHTML;
+              btn.style.color = "";
+            }, 2000);
+          });
+        }
+      });
+
+      marked.use(markedKatex({ throwOnError: false }));
+
+      const renderer = new marked.Renderer();
+      renderer.code = (code, lang) => {
+        const safeLang = hljs.getLanguage(lang) ? lang : "plaintext";
+        const highlighted = hljs.highlight(code, { language: safeLang }).value;
+        const encodedCode = encodeURIComponent(code);
+        return `<pre><button class="copy-code-btn" data-raw="${encodedCode}">Copy</button><code class="hljs ${safeLang}">${highlighted}</code></pre>`;
+      };
+      marked.setOptions({ renderer });
+
+      const bidiEngine = (text) => {
+        const core = text.replace(/[*#`_~>\[\]\(\)-]/g, "").trim();
+        if (!core) return "dir-ltr";
+        return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(
+          core.charAt(0),
+        )
+          ? "dir-rtl"
+          : "dir-ltr";
+      };
+
+      const preprocessLatex = (str) => {
+        return str
+          .replace(/\\\[([\s\S]*?)\\\]/g, "$$$$$1$$$$")
+          .replace(/\\\(([\s\S]*?)\\\)/g, "$$$1$$")
+          .replace(/(?<!\\)\$([\s\S]*?)(?<!\\)\$/g, "$$$1$$");
+      };
+
+      const scrollToBottom = () =>
+        setTimeout(
+          () => DOM.anchor.scrollIntoView({ behavior: "smooth", block: "end" }),
+          30,
+        );
+
+      function autoResize(el) {
+        el.style.height = "auto";
+        el.style.height = Math.min(el.scrollHeight, 200) + "px";
+        el.className = `w-full bg-transparent text-slate-200 px-3 py-2 placeholder-slate-600 resize-none focus:outline-none max-h-52 font-medium ${bidiEngine(el.value)}`;
+      }
+
+      function handleKey(e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          executePipeline();
+        }
+      }
+
+      function toggleWebSearch() {
+        useWeb = !useWeb;
+        DOM.web.className = useWeb
+          ? "web-active border p-3 rounded-xl transition-all duration-200"
+          : "text-slate-400 border border-[#272a3d] p-3 rounded-xl transition-all duration-200 hover:bg-[#272a3d]";
+        DOM.webIndicator.classList.toggle("hidden", !useWeb);
+      }
+
+      function toggleUI(locked, msg = "") {
+        DOM.send.style.display = locked ? "none" : "block";
+        DOM.stop.style.display = locked ? "block" : "none";
+        DOM.wrapper.style.borderColor = locked ? "#3b82f6" : "#272a3d";
+        DOM.input.disabled = locked;
+
+        if (locked) {
+          DOM.status.classList.remove("hidden");
+          DOM.statusTxt.innerText = msg;
+        } else {
+          DOM.status.classList.add("hidden");
+        }
+      }
+
+      async function fetchExternalContext(query) {
+        try {
+          const url = `/api/search?q=${encodeURIComponent(query)}`;
+
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+          const res = await fetch(url, { signal: controller.signal });
+          clearTimeout(timeoutId);
+
+          if (!res.ok) return null;
+          const data = await res.json();
+
+          if (!data.results || data.results.length === 0) return null;
+
+          let chunks = [];
+          const maxResults = Math.min(data.results.length, 5);
+          for (let i = 0; i < maxResults; i++) {
+            const r = data.results[i];
+            if (r.content || r.snippet) {
+              chunks.push(
+                `[Source: ${r.title || "Web Result"}](${r.url || ""})\n${r.content || r.snippet}`,
+              );
+            }
+          }
+
+          return chunks.length > 0 ? chunks.join("\n\n") : null;
+        } catch (e) {
+          console.error("Web Search Extraction Failed:", e);
+          return null;
+        }
+      }
+
+      function formatTime() {
+        const d = new Date();
+        return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+
+      function buildMessageNode(role, rawContent, isWeb = false) {
+        document.getElementById("intro-msg").style.display = "none";
+        const isU = role === "user";
+
+        const outer = document.createElement("div");
+        outer.className = `flex w-full ${isU ? "justify-end" : "justify-start"} msg-enter`;
+
+        const inner = document.createElement("div");
+        inner.className = `max-w-[90%] md:max-w-[85%] flex flex-col gap-1 relative group`;
+
+        let badge = isWeb
+          ? `<span class="bg-emerald-900/40 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded text-[0.65rem] uppercase tracking-wider ml-2">Web Augmented</span>`
+          : "";
+
+        const tool = document.createElement("div");
+        tool.className = `flex items-center gap-2 text-xs text-slate-500 px-1 ${isU ? "justify-end" : "justify-start"}`;
+        tool.innerHTML = `<span class="font-bold text-slate-400">${isU ? "User" : "PGS Agent"}</span> ${badge} <span class="msg-time">${formatTime()}</span>`;
+
+        const bubble = document.createElement("div");
+        bubble.className = `prose ${bidiEngine(rawContent)} rounded-2xl px-6 py-5 shadow-lg border ${
+          isU
+            ? "bg-[#1e293b] border-slate-700 text-slate-100 rounded-tr-sm"
+            : "bg-[#14151f] border-[#272a3d] text-slate-300 rounded-tl-sm"
+        }`;
+
+        if (isU) {
+          bubble.innerText = rawContent;
+          bubble.dataset.content = rawContent;
+        } else {
+          bubble.innerHTML =
+            '<span class="flex h-3 w-3 relative"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-blue-500"></span></span>';
+          bubble.dataset.content = "";
+        }
+
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "copy-msg-btn";
+        copyBtn.setAttribute("aria-label", "Copy message");
+        copyBtn.innerHTML =
+          '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>';
+        copyBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const content = bubble.dataset.content || "";
+          if (content) {
+            navigator.clipboard.writeText(content).then(() => {
+              copyBtn.innerHTML =
+                '<svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>';
+              setTimeout(() => {
+                copyBtn.innerHTML =
+                  '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>';
+              }, 2000);
+            });
+          }
+        });
+
+        inner.append(tool, bubble, copyBtn);
+        outer.append(inner);
+        DOM.chat.insertBefore(outer, DOM.anchor);
+        scrollToBottom();
+
+        return { bubble };
+      }
+
+      async function executePipeline() {
+        const rawPrompt = DOM.input.value.trim();
+        const model = DOM.model.value;
+        if (!rawPrompt || !model) return;
+
+        DOM.input.value = "";
+        DOM.input.style.height = "auto";
+
+        let finalPromptToSend = rawPrompt;
+        let searchStatus = null;
+
+        if (useWeb) {
+          toggleUI(true, "Searching the web...");
+
+          const webContext = await fetchExternalContext(rawPrompt);
+
+          if (webContext) {
+            searchStatus = "success";
+            finalPromptToSend = `You have access to the following real-time web search results. Use them to answer the user's question. If the search results are insufficient, clearly state that.
+
+[WEB SEARCH RESULTS]:
+${webContext}
+
+[USER QUESTION]:
+${rawPrompt}
+
+Answer based on the search results above. At the end, list the sources used.`;
+          } else {
+            searchStatus = "failed";
+            const today = new Date().toLocaleDateString("en-US", {
+              weekday: "long", year: "numeric", month: "long", day: "numeric",
+            });
+            finalPromptToSend = `Current date: ${today}
+
+${rawPrompt}`;
+          }
+        }
+
+        buildMessageNode("user", rawPrompt, searchStatus === "success");
+        if (searchStatus === "failed") {
+          const lastMsg = DOM.chat.querySelector(
+            ".flex.w-full.justify-end:last-child .prose",
+          );
+          if (lastMsg) {
+            lastMsg.insertAdjacentHTML(
+              "beforeend",
+              '<div class="text-amber-500 text-[0.65rem] mt-1 font-medium">Web search unavailable — run <code class="text-amber-300 bg-amber-900/30 px-1 rounded">python server.py</code> or <code class="text-amber-300 bg-amber-900/30 px-1 rounded">node server.js</code> for live search</div>',
+            );
+          }
+        }
+        memVault.push({ role: "user", content: finalPromptToSend });
+
+        toggleUI(true, "Streaming Inference...");
+        const aiUI = buildMessageNode("assistant", "");
+        let buffer = "";
+        let streamBuffer = "";
+        rpcController = new AbortController();
+
+        try {
+          const res = await fetch(`http://localhost:11434/api/chat`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: model,
+              messages: memVault,
+              stream: true,
+            }),
+            signal: rpcController.signal,
+          });
+
+          if (!res.ok) throw new Error("Daemon crash");
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            streamBuffer += decoder.decode(value, { stream: true });
+            const datalines = streamBuffer.split("\n");
+
+            streamBuffer = datalines.pop();
+
+            for (const line of datalines) {
+              if (!line.trim()) continue;
+              const parsed = JSON.parse(line);
+              if (parsed.message?.content) {
+                buffer += parsed.message.content;
+                aiUI.bubble.dataset.content = buffer;
+
+                if (buffer.length > 5 && buffer.length < 50) {
+                  aiUI.bubble.className = `prose ${bidiEngine(buffer)} rounded-2xl px-6 py-5 shadow-lg border bg-[#14151f] border-[#272a3d] text-slate-300 rounded-tl-sm`;
+                }
+
+                aiUI.bubble.innerHTML = marked.parse(preprocessLatex(buffer));
+                scrollToBottom();
+              }
+            }
+          }
+
+          if (streamBuffer.trim()) {
+            try {
+              const parsed = JSON.parse(streamBuffer);
+              if (parsed.message?.content) {
+                buffer += parsed.message.content;
+                aiUI.bubble.dataset.content = buffer;
+              }
+              aiUI.bubble.innerHTML = marked.parse(preprocessLatex(buffer));
+            } catch (e) {}
+          }
+
+          memVault.push({ role: "assistant", content: buffer });
+        } catch (err) {
+          if (err.name === "AbortError") {
+            aiUI.bubble.dataset.content = buffer;
+            memVault.push({ role: "assistant", content: buffer });
+          } else {
+            aiUI.bubble.innerHTML = `<span class="text-red-500 font-mono text-sm">RPC Failed: Verify Local Ollama Daemon status.</span>`;
+          }
+        } finally {
+          rpcController = null;
+          toggleUI(false);
+          DOM.input.focus();
+        }
+      }
+
+      function abortInference() {
+        if (rpcController) rpcController.abort();
+      }
+
+      function clearContext() {
+        memVault = [];
+        DOM.chat.innerHTML = "";
+        DOM.chat.appendChild(DOM.anchor);
+        document.getElementById("intro-msg").style.display = "flex";
+      }
+
+      function copyAllChat() {
+        const messages = DOM.chat.querySelectorAll(".prose");
+        const parts = [];
+        messages.forEach((el) => {
+          const parent = el.closest(".flex");
+          const isUser = parent?.classList.contains("justify-end");
+          const label = isUser ? "User" : "PGS Agent";
+          const content = el.dataset.content || el.innerText || "";
+          if (content) parts.push(`${label}:\n${content}`);
+        });
+        if (parts.length === 0) return;
+        navigator.clipboard.writeText(parts.join("\n\n---\n\n")).then(() => {
+          const btn = document.querySelector('[onclick="copyAllChat()"]');
+          if (btn) {
+            const orig = btn.innerHTML;
+            btn.innerHTML =
+              '<svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Copied!';
+            setTimeout(() => { btn.innerHTML = orig; }, 2000);
+          }
+        });
+      }
+
+      window.onload = async () => {
+        try {
+          const r = await fetch("http://localhost:11434/api/tags");
+          const d = await r.json();
+          DOM.model.innerHTML = d.models.length
+            ? d.models
+                .map((m) => `<option value="${m.name}">${m.name}</option>`)
+                .join("")
+            : '<option value="">No targets found</option>';
+          document.getElementById("status-dot").className = "status-dot online";
+        } catch {
+          DOM.model.innerHTML =
+            '<option value="">Network / CORS Error</option>';
+          document.getElementById("status-dot").className = "status-dot offline";
+        }
+      };
+    </script>
+  </body>
+</html>
