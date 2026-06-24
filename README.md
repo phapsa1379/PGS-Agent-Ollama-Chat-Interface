@@ -82,3 +82,10 @@ All frontend logic, styling, and theming live in a single `index.html` file.
 
 - The app communicates directly with the Ollama API (`http://localhost:11434/api/chat`). Make sure the daemon is running before sending messages.
 - Web search and image search require the proxy server to be running (Node.js or Python). Without it, the model will still work but web features will be unavailable.
+
+
+![image 1](Images/1.jpg)
+![image 2](Images/2.jpg)
+![image 3](Images/3.png)
+![image 4](Images/4.png)
+![image 5](Images/5.png)
