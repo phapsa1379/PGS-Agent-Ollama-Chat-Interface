@@ -9,6 +9,14 @@
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tokyo-night-dark.min.css"
+      media="all"
+      id="hljs-dark"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+      media="none"
+      id="hljs-light"
     />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
@@ -23,18 +31,100 @@
     <style>
       @import url("https://v1.fontapi.ir/css/Vazir");
 
-      :root {
+      :root,
+      [data-theme="dark"] {
         --bg-master: #0a0a0f;
         --bg-surface: #14151f;
+        --bg-elevated: #1e293b;
         --bg-input: #1a1b26;
+        --bg-code: #0f111a;
+        --bg-inline-code: #1e293b;
+        --bg-user-bubble: #1e293b;
+        --bg-chip: rgba(59, 130, 246, 0.1);
+        --border-chip: rgba(59, 130, 246, 0.3);
         --border-dim: #272a3d;
+        --border-light: #334155;
+        --text-main: #cbd5e1;
+        --text-heading: #f8fafc;
+        --text-bright: #e2e8f0;
+        --text-dim: #94a3b8;
+        --text-muted: #475569;
+        --text-placeholder: #475569;
+        --text-user: #f8fafc;
+        --text-code-inline: #7dd3fc;
+        --text-chip: #93c5fd;
+        --text-tool: #64748b;
+        --accent: #3b82f6;
         --accent-glow: rgba(59, 130, 246, 0.5);
+        --accent-soft: rgba(59, 130, 246, 0.1);
+        --shadow-input: 0 -10px 40px rgba(0, 0, 0, 0.5);
+        --shadow-glow: 0 0 15px rgba(59, 130, 246, 0.3);
+        --shadow-glow-strong: 0 0 30px rgba(59, 130, 246, 0.6);
+        --shadow-gallery-hover: 0 0 12px rgba(59, 130, 246, 0.2);
+        --scrollbar-thumb: #334155;
+        --badge-web-bg: rgba(16, 185, 129, 0.25);
+        --badge-web-border: #065f46;
+        --badge-web-text: #34d399;
+        --badge-file-bg: rgba(59, 130, 246, 0.25);
+        --badge-file-border: #1e40af;
+        --badge-file-text: #60a5fa;
+      }
+
+      [data-theme="light"] {
+        --bg-master: #f0f2f5;
+        --bg-surface: #ffffff;
+        --bg-elevated: #f8fafc;
+        --bg-input: #f0f2f5;
+        --bg-code: #f8fafc;
+        --bg-inline-code: #f1f5f9;
+        --bg-user-bubble: #2563eb;
+        --bg-chip: #eff6ff;
+        --border-chip: #bfdbfe;
+        --border-dim: #e2e8f0;
+        --border-light: #cbd5e1;
+        --text-main: #334155;
+        --text-heading: #0f172a;
+        --text-bright: #1e293b;
+        --text-dim: #64748b;
+        --text-muted: #94a3b8;
+        --text-placeholder: #94a3b8;
+        --text-user: #ffffff;
+        --text-code-inline: #2563eb;
+        --text-chip: #2563eb;
+        --text-tool: #64748b;
+        --accent: #2563eb;
+        --accent-glow: rgba(37, 99, 235, 0.25);
+        --accent-soft: rgba(37, 99, 235, 0.08);
+        --shadow-input: 0 -4px 24px rgba(0, 0, 0, 0.06);
+        --shadow-glow: 0 0 15px rgba(37, 99, 235, 0.2);
+        --shadow-glow-strong: 0 0 30px rgba(37, 99, 235, 0.35);
+        --shadow-gallery-hover: 0 0 12px rgba(37, 99, 235, 0.12);
+        --scrollbar-thumb: #cbd5e1;
+        --badge-web-bg: rgba(5, 150, 105, 0.1);
+        --badge-web-border: #a7f3d0;
+        --badge-web-text: #059669;
+        --badge-file-bg: rgba(37, 99, 235, 0.1);
+        --badge-file-border: #bfdbfe;
+        --badge-file-text: #2563eb;
+      }
+
+      html {
+        color-scheme: dark;
+        transition: background-color 0.35s ease;
+      }
+      html[data-theme="light"] {
+        color-scheme: light;
+      }
+
+      html,
+      body {
+        transition: background-color 0.35s ease, color 0.35s ease;
       }
 
       body {
         font-family: "Vazir", system-ui, sans-serif;
         background-color: var(--bg-master);
-        color: #cbd5e1;
+        color: var(--text-main);
         scroll-behavior: smooth;
       }
 
@@ -45,7 +135,7 @@
         background: transparent;
       }
       ::-webkit-scrollbar-thumb {
-        background: #334155;
+        background: var(--scrollbar-thumb);
         border-radius: 10px;
       }
 
@@ -61,7 +151,7 @@
       .prose h2,
       .prose h3 {
         margin: 1.5rem 0 1rem;
-        color: #f8fafc;
+        color: var(--text-heading);
         font-weight: 800;
       }
       .prose ul {
@@ -76,7 +166,7 @@
       }
 
       .prose pre {
-        background: #0f111a !important;
+        background: var(--bg-code) !important;
         border: 1px solid var(--border-dim);
         border-radius: 0.5rem;
         margin: 1.5rem 0;
@@ -88,8 +178,8 @@
         direction: ltr;
       }
       .prose :not(pre) > code {
-        background: #1e293b;
-        color: #7dd3fc;
+        background: var(--bg-inline-code);
+        color: var(--text-code-inline);
         padding: 0.2rem 0.4rem;
         border-radius: 0.25rem;
         font-size: 0.85em;
@@ -99,8 +189,8 @@
         position: absolute;
         top: 10px;
         right: 10px;
-        background: #334155;
-        color: #e2e8f0;
+        background: var(--border-light);
+        color: var(--text-bright);
         border: none;
         padding: 4px 10px;
         border-radius: 4px;
@@ -114,7 +204,7 @@
         opacity: 1;
       }
       .copy-code-btn:hover {
-        background: #3b82f6;
+        background: var(--accent);
         box-shadow: 0 0 10px var(--accent-glow);
       }
 
@@ -140,6 +230,11 @@
         border-color: #10b981 !important;
         background: rgba(16, 185, 129, 0.1);
       }
+      [data-theme="light"] .web-active {
+        color: #059669 !important;
+        border-color: #059669 !important;
+        background: rgba(5, 150, 105, 0.08);
+      }
 
       @keyframes gradientShift {
         0% { background-position: 0% 50%; }
@@ -160,8 +255,8 @@
       }
 
       @keyframes pulseGlow {
-        0%, 100% { box-shadow: 0 0 15px rgba(59,130,246,0.3); }
-        50% { box-shadow: 0 0 30px rgba(59,130,246,0.6); }
+        0%, 100% { box-shadow: var(--shadow-glow); }
+        50% { box-shadow: var(--shadow-glow-strong); }
       }
       #send-btn:not(:disabled) {
         animation: pulseGlow 2s ease-in-out infinite;
@@ -171,9 +266,9 @@
         position: absolute;
         top: 8px;
         right: 8px;
-        background: #1e293b;
-        color: #94a3b8;
-        border: 1px solid #334155;
+        background: var(--bg-elevated);
+        color: var(--text-dim);
+        border: 1px solid var(--border-light);
         padding: 5px;
         border-radius: 6px;
         cursor: pointer;
@@ -186,15 +281,15 @@
         opacity: 1;
       }
       .copy-msg-btn:hover {
-        background: #334155;
-        color: #e2e8f0;
-        border-color: #3b82f6;
-        box-shadow: 0 0 8px rgba(59, 130, 246, 0.3);
+        background: var(--border-light);
+        color: var(--text-bright);
+        border-color: var(--accent);
+        box-shadow: 0 0 8px var(--accent-glow);
       }
 
       .msg-time {
         font-size: 0.6rem;
-        color: #475569;
+        color: var(--text-muted);
         margin-top: 2px;
       }
 
@@ -221,14 +316,14 @@
         display: block;
         border-radius: 0.5rem;
         overflow: hidden;
-        border: 1px solid #272a3d;
+        border: 1px solid var(--border-dim);
         transition: all 0.2s ease;
-        background: #0a0a0f;
+        background: var(--bg-master);
         aspect-ratio: 16 / 10;
       }
       .image-gallery a:hover {
-        border-color: rgba(59, 130, 246, 0.5);
-        box-shadow: 0 0 12px rgba(59, 130, 246, 0.2);
+        border-color: var(--accent);
+        box-shadow: var(--shadow-gallery-hover);
       }
       .image-gallery img {
         width: 100%;
@@ -241,7 +336,7 @@
       }
       .image-gallery .gallery-header {
         font-size: 0.7rem;
-        color: #64748b;
+        color: var(--text-tool);
         font-weight: 500;
         margin-bottom: 0.75rem;
         display: flex;
@@ -252,13 +347,113 @@
         width: 1rem;
         height: 1rem;
       }
+
+      .theme-toggle {
+        background: none;
+        border: 1px solid var(--border-dim);
+        border-radius: 9999px;
+        padding: 6px 10px;
+        cursor: pointer;
+        color: var(--text-dim);
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        width: 100%;
+        justify-content: center;
+      }
+      .theme-toggle:hover {
+        background: var(--border-dim);
+        color: var(--text-main);
+      }
+      .theme-toggle svg {
+        width: 16px;
+        height: 16px;
+      }
+      .theme-toggle .sun-icon,
+      .theme-toggle .moon-icon {
+        transition: opacity 0.35s ease, transform 0.45s ease;
+      }
+      .theme-toggle .sun-icon {
+        opacity: 0;
+        transform: rotate(-90deg) scale(0.5);
+      }
+      .theme-toggle .moon-icon {
+        opacity: 1;
+        transform: rotate(0) scale(1);
+      }
+      [data-theme="light"] .theme-toggle .sun-icon {
+        opacity: 1;
+        transform: rotate(0) scale(1);
+      }
+      [data-theme="light"] .theme-toggle .moon-icon {
+        opacity: 0;
+        transform: rotate(90deg) scale(0.5);
+      }
+
+      .theme-toggle .toggle-label {
+        transition: opacity 0.3s ease;
+      }
+
+      #input-wrapper {
+        transition: border-color 0.3s ease, background-color 0.35s ease, box-shadow 0.3s ease;
+      }
+
+      .bubble-user {
+        background-color: var(--bg-user-bubble) !important;
+        color: var(--text-user) !important;
+        border-color: var(--border-light) !important;
+      }
+      .bubble-assistant {
+        background-color: var(--bg-surface) !important;
+        color: var(--text-main) !important;
+        border-color: var(--border-dim) !important;
+      }
+
+      .transition-theme {
+        transition: background-color 0.35s ease, color 0.35s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .bg-master { background-color: var(--bg-master); }
+      .bg-surface { background-color: var(--bg-surface); }
+      .bg-elevated { background-color: var(--bg-elevated); }
+      .bg-chip { background-color: var(--bg-chip); }
+      .bg-accent { background-color: var(--accent); }
+      .bg-badge-web { background-color: var(--badge-web-bg); }
+      .bg-badge-file { background-color: var(--badge-file-bg); }
+
+      .border-dim { border-color: var(--border-dim); }
+      .border-chip { border-color: var(--border-chip); }
+      .border-accent { border-color: var(--accent); }
+      .border-badge-web { border-color: var(--badge-web-border); }
+      .border-badge-file { border-color: var(--badge-file-border); }
+
+      .text-main { color: var(--text-main); }
+      .text-dim { color: var(--text-dim); }
+      .text-muted { color: var(--text-muted); }
+      .text-chip { color: var(--text-chip); }
+      .text-badge-web { color: var(--badge-web-text); }
+      .text-badge-file { color: var(--badge-file-text); }
+      .text-accent { color: var(--accent); }
+
+      .placeholder-muted::placeholder { color: var(--text-placeholder); }
+      .hover-dim:hover { background-color: var(--border-dim); }
+      .hover-text-accent:hover { color: var(--accent); }
+      .focus-border-accent:focus { border-color: var(--accent); }
+
+      #input-wrapper.input-locked { border-color: var(--accent); }
     </style>
+    <script>
+      (function(){var t=localStorage.getItem("pgs-theme");if(!t){t=window.matchMedia("(prefers-color-scheme:light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t);var d=document.getElementById("hljs-dark"),l=document.getElementById("hljs-light");if(d&&l){d.media=t==="dark"?"all":"none";l.media=t==="light"?"all":"none"}})();
+    </script>
   </head>
   <body class="h-screen flex overflow-hidden selection:bg-blue-500/30">
     <aside
-      class="w-72 bg-[#14151f] border-r border-[#272a3d] flex flex-col z-20"
+      class="w-72 bg-surface border-r border-dim flex flex-col z-20 transition-theme"
     >
-      <div class="p-6 border-b border-[#272a3d]">
+      <div class="p-6 border-b border-dim transition-theme">
         <h1
           class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-300 flex items-center gap-2 animate-gradient"
         >
@@ -272,13 +467,13 @@
       <div class="p-5 flex-1 flex flex-col gap-6">
         <div>
             <label
-            class="block text-xs font-bold text-slate-500 mb-2 uppercase tracking-widest flex items-center gap-2"
+            class="block text-xs font-bold text-muted mb-2 uppercase tracking-widest flex items-center gap-2"
             >Model <span id="status-dot" class="status-dot offline"></span></label
             >
           <div class="relative">
             <select
               id="model-select"
-              class="w-full bg-[#0a0a0f] border border-[#272a3d] text-slate-200 rounded-lg px-4 py-3 appearance-none focus:outline-none focus:border-blue-500 transition-colors cursor-pointer font-mono text-sm"
+              class="w-full bg-master border border-dim text-main rounded-lg px-4 py-3 appearance-none focus:outline-none focus-border-accent transition-colors cursor-pointer font-mono text-sm transition-theme"
             >
               <option value="">Polling daemon...</option>
             </select>
@@ -287,7 +482,7 @@
 
         <button
           onclick="clearContext()"
-          class="w-full flex items-center justify-center gap-2 hover:bg-[#272a3d] text-slate-400 border border-[#272a3d] rounded-lg py-3 transition-all duration-200 text-sm font-bold"
+          class="w-full flex items-center justify-center gap-2 hover-dim text-dim border border-dim rounded-lg py-3 transition-all duration-200 text-sm font-bold"
         >
           <svg
             class="w-4 h-4"
@@ -307,7 +502,7 @@
 
         <button
           onclick="copyAllChat()"
-          class="w-full flex items-center justify-center gap-2 hover:bg-[#272a3d] text-slate-400 border border-[#272a3d] rounded-lg py-3 transition-all duration-200 text-sm font-bold"
+          class="w-full flex items-center justify-center gap-2 hover-dim text-dim border border-dim rounded-lg py-3 transition-all duration-200 text-sm font-bold"
           title="Copy entire conversation"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -316,25 +511,37 @@
           Copy All
         </button>
 
-        <div class="mt-auto text-xs text-slate-500 font-mono text-center border-t border-[#272a3d] pt-4">
-          Created by PGS 771
+        <div class="mt-auto flex flex-col gap-3">
+          <button id="theme-toggle-btn" class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+            <svg class="sun-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+            <svg class="moon-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+            </svg>
+            <span class="toggle-label" id="theme-label">Dark</span>
+          </button>
+
+          <div class="text-xs text-muted font-mono text-center border-t border-dim pt-4 transition-theme">
+            Created by PGS 771
+          </div>
         </div>
       </div>
     </aside>
 
-    <main class="flex-1 flex flex-col relative min-w-0 bg-[#0a0a0f]">
+    <main class="flex-1 flex flex-col relative min-w-0 bg-master transition-theme">
       <div
         id="chat-container"
         class="flex-1 overflow-y-auto p-4 md:p-8 flex flex-col gap-8 w-full max-w-5xl mx-auto"
         style="padding-bottom: 200px"
       >
         <div
-          class="flex justify-center items-center h-full text-slate-500"
+          class="flex justify-center items-center h-full text-dim"
           id="intro-msg"
         >
           <div class="text-center">
             <svg
-              class="w-12 h-12 text-slate-700 mx-auto mb-4"
+              class="w-12 h-12 text-muted mx-auto mb-4"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -346,8 +553,8 @@
                 d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
               ></path>
             </svg>
-            <h2 class="text-xl font-bold text-slate-400">Context is Empty</h2>
-            <p class="text-sm mt-2">
+            <h2 class="text-xl font-bold text-dim">Context is Empty</h2>
+            <p class="text-sm mt-2 text-muted">
               Upload files, activate Web Search, or directly query the model.
             </p>
           </div>
@@ -356,10 +563,12 @@
       </div>
 
       <div
-        class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f] to-transparent pointer-events-none"
+        class="absolute bottom-0 left-0 right-0 p-6 pointer-events-none"
+        style="background: linear-gradient(to top, var(--bg-master) 0%, var(--bg-master) 60%, transparent 100%)"
       >
         <div
-          class="max-w-4xl mx-auto bg-[#14151f] border border-[#272a3d] rounded-2xl p-3 flex flex-col shadow-[0_-10px_40px_rgba(0,0,0,0.5)] pointer-events-auto transition-all duration-300"
+          class="max-w-4xl mx-auto bg-surface border border-dim rounded-2xl p-3 flex flex-col pointer-events-auto transition-theme"
+          style="box-shadow: var(--shadow-input)"
           id="input-wrapper"
         >
           <div
@@ -401,7 +610,7 @@
             <textarea
               id="prompt-input"
               rows="1"
-              class="w-full bg-transparent text-slate-200 px-3 py-2 placeholder-slate-600 resize-none focus:outline-none max-h-52 font-medium"
+              class="w-full bg-transparent text-main px-3 py-2 placeholder-muted resize-none focus:outline-none max-h-52 font-medium transition-theme"
               placeholder="Enter command... (Shift+Enter to break line)"
               oninput="autoResize(this)"
               onkeydown="handleKey(event)"
@@ -411,7 +620,7 @@
               <button
                 id="file-btn"
                 onclick="document.getElementById('file-input').click()"
-                class="text-slate-400 border border-[#272a3d] p-3 rounded-xl transition-all duration-200 hover:bg-[#272a3d]"
+                class="text-dim border border-dim p-3 rounded-xl transition-all duration-200 hover-dim"
                 title="Upload File"
               >
                 <svg
@@ -432,7 +641,7 @@
               <button
                 id="web-toggle"
                 onclick="toggleWebSearch()"
-                class="text-slate-400 border border-[#272a3d] p-3 rounded-xl transition-all duration-200 hover:bg-[#272a3d]"
+                class="text-dim border border-dim p-3 rounded-xl transition-all duration-200 hover-dim"
                 title="Toggle Web Retrieval"
               >
                 <svg
@@ -463,7 +672,7 @@
               <button
                 id="send-btn"
                 onclick="executePipeline()"
-                class="bg-blue-600 text-white p-3 rounded-xl hover:bg-blue-500 transition-all disabled:opacity-50 shadow-[0_0_15px_rgba(59,130,246,0.3)]"
+                class="bg-accent text-white p-3 rounded-xl hover:bg-blue-500 transition-all disabled:opacity-50"
               >
                 <svg
                   class="w-5 h-5"
@@ -507,6 +716,31 @@
       let rpcController = null;
       let useWeb = false;
       let uploadedFiles = [];
+
+      const theme = {
+        getCurrent: () => document.documentElement.getAttribute("data-theme") || "dark",
+        set: (t) => {
+          document.documentElement.setAttribute("data-theme", t);
+          localStorage.setItem("pgs-theme", t);
+          document.getElementById("theme-label").textContent = t === "dark" ? "Dark" : "Light";
+          document.getElementById("hljs-dark").media = t === "dark" ? "all" : "none";
+          document.getElementById("hljs-light").media = t === "light" ? "all" : "none";
+        },
+        toggle: () => {
+          const next = theme.getCurrent() === "dark" ? "light" : "dark";
+          theme.set(next);
+        },
+        init: () => {
+          const saved = localStorage.getItem("pgs-theme");
+          const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const initial = saved || (prefersDark ? "dark" : "light");
+          theme.set(initial);
+        }
+      };
+
+      function toggleTheme() {
+        theme.toggle();
+      }
 
       DOM.fileInput = document.getElementById("file-input");
       DOM.fileBtn = document.getElementById("file-btn");
@@ -567,7 +801,7 @@
       function autoResize(el) {
         el.style.height = "auto";
         el.style.height = Math.min(el.scrollHeight, 200) + "px";
-        el.className = `w-full bg-transparent text-slate-200 px-3 py-2 placeholder-slate-600 resize-none focus:outline-none max-h-52 font-medium ${bidiEngine(el.value)}`;
+        el.className = `w-full bg-transparent text-main px-3 py-2 placeholder-muted resize-none focus:outline-none max-h-52 font-medium ${bidiEngine(el.value)} transition-theme`;
       }
 
       function handleKey(e) {
@@ -581,15 +815,14 @@
         useWeb = !useWeb;
         DOM.web.className = useWeb
           ? "web-active border p-3 rounded-xl transition-all duration-200"
-          : "text-slate-400 border border-[#272a3d] p-3 rounded-xl transition-all duration-200 hover:bg-[#272a3d]";
+          : "text-dim border border-dim p-3 rounded-xl transition-all duration-200 hover-dim";
         DOM.webIndicator.classList.toggle("hidden", !useWeb);
       }
 
       function toggleUI(locked, msg = "") {
         DOM.send.style.display = locked ? "none" : "block";
         DOM.stop.style.display = locked ? "block" : "none";
-        DOM.wrapper.style.borderColor = locked ? "#3b82f6" : "#272a3d";
-        DOM.input.disabled = locked;
+        DOM.wrapper.classList.toggle("input-locked", locked);
 
         if (locked) {
           DOM.status.classList.remove("hidden");
@@ -654,7 +887,7 @@
         if (validImages.length === 0) return;
 
         const gallery = document.createElement("div");
-        gallery.className = "image-gallery mt-4 pt-3 border-t border-[#272a3d]";
+        gallery.className = "image-gallery mt-4 pt-3 border-t border-dim";
 
         const header = document.createElement("div");
         header.className = "gallery-header";
@@ -745,13 +978,13 @@
         const idx = uploadedFiles.length - 1;
         const chip = document.createElement("span");
         chip.className =
-          "inline-flex items-center gap-1.5 bg-blue-500/10 border border-blue-500/30 text-blue-300 text-xs px-2.5 py-1.5 rounded-full";
+          "inline-flex items-center gap-1.5 bg-chip border border-chip text-chip text-xs px-2.5 py-1.5 rounded-full transition-theme";
         chip.innerHTML = `
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${getFileIcon(ext)}" />
           </svg>
           <span class="truncate max-w-32">${fileName}</span>
-          <button class="text-blue-400 hover:text-blue-200 leading-none ml-0.5" data-idx="${idx}">&times;</button>
+          <button class="text-chip hover-text-accent leading-none ml-0.5" data-idx="${idx}">&times;</button>
         `;
         chip.querySelector("button").addEventListener("click", () => removeFile(idx));
         DOM.fileContainer.appendChild(chip);
@@ -785,18 +1018,18 @@
         inner.className = `max-w-[90%] md:max-w-[85%] flex flex-col gap-1 relative group`;
 
         let badge = "";
-        if (isWeb) badge += `<span class="bg-emerald-900/40 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded text-[0.65rem] uppercase tracking-wider ml-2">Web Augmented</span>`;
-        if (isFile) badge += `<span class="bg-blue-900/40 text-blue-400 border border-blue-800 px-2 py-0.5 rounded text-[0.65rem] uppercase tracking-wider ml-2">File Context</span>`;
+        if (isWeb) badge += `<span class="bg-badge-web border border-badge-web text-badge-web px-2 py-0.5 rounded text-[0.65rem] uppercase tracking-wider ml-2">Web Augmented</span>`;
+        if (isFile) badge += `<span class="bg-badge-file border border-badge-file text-badge-file px-2 py-0.5 rounded text-[0.65rem] uppercase tracking-wider ml-2">File Context</span>`;
 
         const tool = document.createElement("div");
-        tool.className = `flex items-center gap-2 text-xs text-slate-500 px-1 ${isU ? "justify-end" : "justify-start"}`;
-        tool.innerHTML = `<span class="font-bold text-slate-400">${isU ? "User" : "PGS Agent"}</span> ${badge} <span class="msg-time">${formatTime()}</span>`;
+        tool.className = `flex items-center gap-2 text-xs text-dim px-1 ${isU ? "justify-end" : "justify-start"}`;
+        tool.innerHTML = `<span class="font-bold text-main">${isU ? "User" : "PGS Agent"}</span> ${badge} <span class="msg-time">${formatTime()}</span>`;
 
         const bubble = document.createElement("div");
         bubble.className = `prose ${bidiEngine(rawContent)} rounded-2xl px-6 py-5 shadow-lg border ${
           isU
-            ? "bg-[#1e293b] border-slate-700 text-slate-100 rounded-tr-sm"
-            : "bg-[#14151f] border-[#272a3d] text-slate-300 rounded-tl-sm"
+            ? "bubble-user rounded-tr-sm"
+            : "bubble-assistant rounded-tl-sm"
         }`;
 
         if (isU) {
@@ -939,7 +1172,7 @@ ${rawPrompt}`;
                 aiUI.bubble.dataset.content = buffer;
 
                 if (buffer.length > 5 && buffer.length < 50) {
-                  aiUI.bubble.className = `prose ${bidiEngine(buffer)} rounded-2xl px-6 py-5 shadow-lg border bg-[#14151f] border-[#272a3d] text-slate-300 rounded-tl-sm`;
+                  aiUI.bubble.className = `prose ${bidiEngine(buffer)} rounded-2xl px-6 py-5 shadow-lg border bubble-assistant rounded-tl-sm`;
                 }
 
                 aiUI.bubble.innerHTML = marked.parse(preprocessLatex(buffer));
@@ -1019,6 +1252,8 @@ ${rawPrompt}`;
       }
 
       window.onload = async () => {
+        theme.init();
+
         try {
           const r = await fetch("http://localhost:11434/api/tags");
           const d = await r.json();
